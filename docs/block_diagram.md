@@ -1,7 +1,7 @@
 
 # Sistem Blok Şeması
 
-## Yapay Zekâ ve Görüntü İşleme Tabanlı Bel Fıtığı Tespit ve Segmentasyon Sistemi
+## Bel MR Görüntülerinde Derin Öğrenme ile Bel Fıtığı Tespiti
 
 ```mermaid
 flowchart TD
