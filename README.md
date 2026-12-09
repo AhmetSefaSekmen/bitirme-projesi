@@ -8,7 +8,7 @@
 
 **Görüntüleme Yöntemleri:** Aksiyel ve Sagital Bel MR Görüntüleri
 
-**Ana Başarı Ölçütü:** mAP@0.5
+**Ana Başarı Ölçütü:** mAP@0.5-Recall
 
 ---
 
