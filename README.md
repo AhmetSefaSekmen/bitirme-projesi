@@ -112,19 +112,15 @@ Aksiyel ve sagital görüntülerdeki tespit sonuçları ayrı ayrı incelenecek 
 
 ## 5. Başarı Ölçütleri ve Performans Değerlendirmesi
 
-Projenin temel başarı ölçütü olarak **mAP@0.5 (Mean Average Precision)** kullanılacaktır.
+Modelin performansını değerlendirmek için Recall (Duyarlılık), IoU ve mAP@0.5 ölçütleri kullanılacaktır.
 
-mAP@0.5, modelin tahmin ettiği sınırlayıcı kutuların gerçek etiketli kutularla örtüşmesini dikkate alarak nesne tespit performansını değerlendiren bir metriktir.
+**1. Recall (Duyarlılık):** Gerçekte fıtık bulunan bölgelerin model tarafından ne kadarının doğru tespit edildiğini gösterir. Bu ölçüt, modelin fıtıklı bölgeleri gözden kaçırma durumunu değerlendirmek açısından önemlidir.
 
-| Değerlendirme | Açıklama |
-|---|---|
-| Ana başarı ölçütü | mAP@0.5 |
-| Hedef değer | Henüz belirlenmedi |
-| Test yöntemi | Bağımsız test veri seti |
-| Görüntü düzlemleri | Aksiyel ve sagital |
-| Ek değerlendirme | Her düzlemin performansının ayrı incelenmesi |
+**2. IoU (Intersection over Union):** Modelin tahmin ettiği fıtık bölgesini gösteren sınırlayıcı kutu ile gerçek etiket kutusunun ne kadar örtüştüğünü ölçer. IoU değeri 1'e yaklaştıkça tahmin edilen kutunun gerçek bölgeyle örtüşmesi artar.
 
-Modelin genel başarısının yanında aksiyel ve sagital görüntülerdeki performans farklılıkları da değerlendirilecektir.
+**3. mAP@0.5 (Mean Average Precision):** Modelin nesne tespit başarısını ölçmek için kullanılır. Tahmin edilen kutuların doğru kabul edilmesi için IoU değerinin en az 0.5 olması beklenir. mAP@0.5 değeri yükseldikçe modelin tespit performansı artar.
+
+Bu ölçütler kullanılarak YOLO modelinin aksiyel ve sagital bel MR görüntülerindeki fıtık bölgelerini tespit etme başarısı değerlendirilecektir.
 
 Hedef başarı değeri, ilk deneysel sonuçlar elde edildikten sonra belirlenecektir.
 
