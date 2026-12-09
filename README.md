@@ -179,12 +179,4 @@ Proje sonunda:
 
 Geliştirilecek sistemin, tıbbi görüntülerin yapay zekâ destekli analizine yönelik akademik çalışmalara katkı sağlaması amaçlanmaktadır.
 
-## 10. Açık Sorular ve Geliştirme Planı
 
-Projenin ilerleyen aşamalarında netleştirilmesi gereken konular:
-
-1. Aksiyel ve sagital görüntüleri içeren uygun veri seti hangisi olacaktır?
-2. İki farklı kesit düzlemindeki görüntüler aynı YOLO modeliyle nasıl değerlendirilecektir?
-3. Görüntülerin etiketleme ve veri hazırlama süreci nasıl yürütülecektir?
-4. Modelin eğitiminde kullanılacak YOLO sürümü hangisi olacaktır?
-5. Test sonuçlarına göre ulaşılması hedeflenen mAP@0.5 değeri ne olacaktır?
