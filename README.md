@@ -1,228 +1,410 @@
-#  Bel MR Görüntülerinde Derin Öğrenme ile Bel Fıtığı Tespiti
+# Bel MR Görüntülerinde Derin Öğrenme ile Bel Fıtığı ve Anatomik Yapıların Tespiti
 
 **Proje Sahibi:** Ahmet Sefa Sekmen
 
 **Proje Alanı:** Yapay Zekâ, Derin Öğrenme ve Tıbbi Görüntü İşleme
 
-**Kullanılacak Model:** YOLO (You Only Look Once)
+**Kullanılan Model:** Mask R-CNN (ResNet-50 + FPN)
 
-**Görüntüleme Yöntemleri:** Aksiyel ve Sagital Bel MR Görüntüleri
+**Model Altyapısı:** Detectron2
 
-**Ana Başarı Ölçütü:** mAP@0.5-Recall
+**Görüntüleme Yöntemi:** İlk çalışan sürümde sagittal bel MR görüntüleri
+
+**Veri Etiketleme:** LabelMe – Poligon anotasyonları
+
+**Anotasyon Formatı:** COCO JSON
 
 ---
 
 ## 1. Proje Hakkında
 
-Bu projenin amacı, bel MR görüntülerinde bulunan bel fıtığı bölgelerinin derin öğrenme yöntemleri kullanılarak otomatik olarak tespit edilmesidir.
+Bu projenin amacı, bel MR görüntülerinde bulunan anatomik yapıların ve ilgili bölgelerin derin öğrenme yöntemleri kullanılarak otomatik olarak tespit edilmesi ve segmentasyonunun gerçekleştirilmesidir.
 
-Proje kapsamında, YOLO (You Only Look Once) tabanlı nesne tespit modeli kullanılarak aksiyel ve sagital düzlemde elde edilen bel MR görüntülerinin analiz edilmesi hedeflenmektedir.
+Proje kapsamında Mask R-CNN tabanlı bir derin öğrenme modeli kullanılmıştır. Model, MR görüntülerindeki etiketlenmiş bölgeleri tespit ederek sınırlayıcı kutular ve segmentasyon maskeleri oluşturmaktadır.
 
-Bel fıtığının farklı görüntüleme düzlemlerinde farklı anatomik özellikler gösterebilmesi nedeniyle çalışmada her iki kesit düzlemi de değerlendirilecektir. Böylece fıtık bölgelerinin farklı açılardan incelenmesi ve modelin tespit performansının her iki düzlemde ayrı ayrı analiz edilmesi amaçlanmaktadır.
+Çalışmada öncelikle sagittal bel MR görüntüleri üzerinde bir model geliştirilmiş ve eğitilen modelin test görüntülerindeki performansı değerlendirilmiştir.
 
-Model tarafından tespit edilen fıtık bölgeleri, sınırlayıcı kutular (Bounding Box) aracılığıyla görüntüler üzerinde işaretlenecektir.
-
-Proje, tıbbi görüntülerin yapay zekâ destekli analizine yönelik bir araştırma ve prototip geliştirme çalışmasıdır.
+Proje, tıbbi görüntülerin yapay zekâ destekli analizine yönelik akademik bir araştırma ve prototip geliştirme çalışmasıdır. Klinik tanı veya tedavi amacı taşımamaktadır.
 
 ## 2. Projenin Amacı ve Hedefleri
 
-Projenin temel amacı, aksiyel ve sagital bel MR görüntülerinde fıtık bölgelerini otomatik olarak tespit edebilen YOLO tabanlı bir derin öğrenme modeli geliştirmektir.
+Projenin temel amacı, bel MR görüntülerinde anatomik yapıların ve ilgili bölgelerin otomatik tespitini ve segmentasyonunu gerçekleştirebilen bir derin öğrenme sistemi geliştirmektir.
 
 Bu doğrultuda belirlenen hedefler:
 
-- Bel MR görüntülerinde aksiyel ve sagital kesitlerin incelenmesi.
-- Projeye uygun, etiketli ve kullanım izni bulunan veri setinin belirlenmesi.
-- Fıtık bölgelerinin sınırlayıcı kutular kullanılarak etiketlenmesi.
-- Görüntülerin YOLO modelinin kullanabileceği formata dönüştürülmesi.
-- YOLO modelinin etiketlenmiş MR görüntüleriyle eğitilmesi.
-- Modelin daha önce görmediği görüntüler üzerinde test edilmesi.
-- Aksiyel ve sagital görüntülerde elde edilen sonuçların ayrı ayrı değerlendirilmesi.
-- Modelin genel tespit performansının ölçülmesi.
+- Bel MR görüntülerinin derin öğrenme yöntemleriyle analiz edilmesi.
+- Görüntülerdeki ilgili bölgelerin poligonlarla etiketlenmesi.
+- Etiketlerin COCO formatına dönüştürülmesi.
+- Mask R-CNN modelinin etiketlenmiş görüntülerle eğitilmesi.
+- Eğitilen modelin bağımsız test görüntülerinde değerlendirilmesi.
+- Tahmin edilen bölgelerin kutu ve maskelerle görselleştirilmesi.
+- Model performansının uygun değerlendirme metrikleriyle ölçülmesi.
+- Elde edilen sonuçların sayısal ve görsel olarak raporlanması.
 
 ## 3. Projenin Kapsamı
 
-Proje kapsamında iki farklı MR kesit düzlemi kullanılacaktır:
+### 3.1. Sagittal MR Görüntüleri
 
-### 3.1. Sagital MR Kesitleri
+Sagittal kesit, omurganın yandan görüntülendiği MR düzlemidir. Bu görüntüler üzerinden omurların dizilimi, disklerin yapısı ve anatomik bölgeler incelenebilir.
 
-Sagital kesit, omurganın yandan görüntülendiği MR düzlemidir. Bu görüntüler üzerinden omurların dizilimi, disklerin yapısı ve fıtığın omurga boyunca uzanımı incelenebilir.
+İlk çalışan sürümde modelin eğitimi ve değerlendirilmesi sagittal görüntüler üzerinden gerçekleştirilmiştir.
 
-### 3.2. Aksiyel MR Kesitleri
+### 3.2. Aksiyel MR Görüntüleri
 
-Aksiyel kesit, omurganın enine kesit şeklinde görüntülendiği MR düzlemidir. Bu görüntüler üzerinden disklerin omurga kanalına doğru uzanımı ve fıtığın çevre anatomik yapılarla ilişkisi incelenebilir.
+Aksiyel kesit, omurganın enine kesit şeklinde görüntülendiği MR düzlemidir. Bu görüntüler fıtık bölgelerinin çevre anatomik yapılarla ilişkisinin incelenmesini sağlar.
+
+Aksiyel görüntülerin modele dahil edilmesi sonraki geliştirme aşamalarında değerlendirilecektir.
 
 ### 3.3. Çalışmanın Sınırları
 
-- Çalışmada ilk aşamada yalnızca YOLO tabanlı bir nesne tespit modeli kullanılacaktır.
-- Aksiyel ve sagital bel MR görüntüleri değerlendirilecektir.
-- Fıtık bölgeleri sınırlayıcı kutularla işaretlenecektir.
-- Modelin iki farklı kesit düzlemindeki performansı karşılaştırılacaktır.
-- Birden fazla derin öğrenme modelinin karşılaştırılması ilk aşamada kapsam dışında tutulacaktır.
-- Klinik tanı koyma veya tedavi önerme hedeflenmemektedir.
-- Üç boyutlu görselleştirme yalnızca temel model geliştirme ve değerlendirme aşamaları tamamlandıktan sonra, zaman kalması durumunda ele alınacaktır.
+- İlk çalışan sürümde sagittal MR görüntüleri kullanılmıştır.
+- Model olarak Mask R-CNN tercih edilmiştir.
+- Görüntülerdeki bölgeler poligon anotasyonlarıyla etiketlenmiştir.
+- Model hem nesne tespiti hem de örnek düzeyinde segmentasyon gerçekleştirmektedir.
+- Aksiyel görüntülerle kapsamın genişletilmesi sonraki aşamalara bırakılmıştır.
+- Klinik tanı veya tedavi önerisi verilmemektedir.
 
-## 4. Kullanılacak Yöntem ve Teknikler
+## 4. Kullanılan Yöntem ve Teknikler
 
-Projenin geliştirilmesi birbirini takip eden aşamalardan oluşacaktır.
+### 4.1. Veri Setinin Hazırlanması
 
-### 4.1. Veri Setinin Belirlenmesi
+Projede bel MR görüntüleri ve bu görüntülere ait LabelMe JSON anotasyonları kullanılmıştır.
 
-Aksiyel ve sagital bel MR görüntülerini içeren, etiketleme ve model eğitimi için uygun, kullanım izni bulunan bir veri seti araştırılacaktır.
+Veriler eğitim ve test kümelerine ayrılmıştır. İlk çalışan sürümün COCO veri seti, sagittal görüntüler filtrelenerek hazırlanmıştır.
 
-Veri setinin görüntü kalitesi, etiket bilgileri ve kullanım koşulları incelenecektir.
+**Veri seti bilgileri:**
 
-**Veri setinin adı:** Henüz belirlenmedi.
+| Özellik | Eğitim | Test |
+|---|---:|---:|
+| Görüntü sayısı | 319 | 95 |
+| Anotasyon sayısı | 2521 | 661 |
+
+Toplam 414 görüntü ve 3182 anotasyon üzerinden ilk çalışan sürümün veri seti oluşturulmuştur.
 
 ### 4.2. Veri Ön İşleme
 
-Belirlenen MR görüntüleri model eğitimine uygun hale getirilecektir.
+Model eğitiminden önce görüntüler ve anotasyonlar uygun formata dönüştürülmüştür.
 
 Bu aşamada:
 
-- Görüntülerin uygun formata dönüştürülmesi,
-- Görüntü boyutlarının düzenlenmesi,
-- Gerekli ön işleme işlemlerinin uygulanması,
-- Görüntü ve etiket dosyalarının hazırlanması gerçekleştirilecektir.
+- Görüntü dosyaları kontrol edilmiştir.
+- LabelMe JSON dosyaları okunmuştur.
+- Poligon anotasyonları işlenmiştir.
+- Görüntü ve anotasyon bilgileri COCO JSON formatına dönüştürülmüştür.
+- Eğitim ve test veri kümeleri hazırlanmıştır.
 
 ### 4.3. Görüntülerin Etiketlenmesi
 
-Aksiyel ve sagital MR görüntülerinde bulunan fıtık bölgeleri sınırlayıcı kutular (Bounding Box) kullanılarak işaretlenecektir.
+Görüntüler LabelMe aracı kullanılarak poligon şeklinde etiketlenmiştir.
 
-Etiketleme işlemi sonucunda görüntülerdeki fıtık bölgelerinin konumlarını belirten koordinat bilgileri oluşturulacaktır.
+Poligon anotasyonları, görüntü üzerindeki ilgili bölgelerin sınırlarını belirlemek amacıyla kullanılmıştır. Bu anotasyonlar COCO formatına dönüştürülerek Mask R-CNN modelinin eğitiminde kullanılmıştır.
 
-Etiket dosyaları YOLO modelinin kullanabileceği formata dönüştürülecektir.
+### 4.4. Model Mimarisi
 
-### 4.4. YOLO Modelinin Eğitilmesi
+Projede Mask R-CNN modeli kullanılmıştır.
 
-Etiketleme ve ön işleme işlemleri tamamlandıktan sonra YOLO tabanlı nesne tespit modeli eğitilecektir.
+Modelin temel mimari özellikleri:
 
-Modelin hem aksiyel hem de sagital MR görüntülerindeki fıtık bölgelerini öğrenmesi hedeflenmektedir.
+| Özellik | Kullanılan yapı |
+|---|---|
+| Model | Mask R-CNN |
+| Backbone | ResNet-50 |
+| Özellik çıkarımı | Feature Pyramid Network (FPN) |
+| Model altyapısı | Detectron2 |
+| Anotasyon formatı | COCO JSON |
+| Sınıf sayısı | 14 |
+| Eğitim iterasyonu | 3000 |
+
+Mask R-CNN, nesne tespitinin yanı sıra görüntüdeki nesnelerin piksel seviyesinde segmentasyonunu da gerçekleştirebilmektedir.
+
+### 4.5. Modelin Eğitilmesi
+
+Model, hazırlanan COCO formatındaki eğitim veri seti kullanılarak Detectron2 altyapısında eğitilmiştir.
 
 Eğitim sürecinde:
-- Eğitim veri seti kullanılacaktır.
-- Doğrulama veri seti ile modelin öğrenme süreci takip edilecektir.
-- Modelin tespit sonuçları incelenecektir.
-- Eğitim sürecindeki hata ve performans değerleri değerlendirilecektir.
 
-### 4.5. Modelin Test Edilmesi
+- ResNet-50 + FPN tabanlı Mask R-CNN mimarisi kullanılmıştır.
+- Eğitim 3000 iterasyon üzerinden gerçekleştirilmiştir.
+- Model 14 sınıf üzerinde eğitilmiştir.
+- Eğitim tamamlandığında model ağırlıkları kaydedilmiştir.
 
-Eğitilen model, eğitim ve doğrulama aşamalarında kullanılmamış bağımsız test veri seti üzerinde değerlendirilecektir.
+Eğitim sonucunda elde edilen model ağırlıkları `model_final.pth` dosyasında saklanmıştır.
 
-Aksiyel ve sagital görüntülerdeki tespit sonuçları ayrı ayrı incelenecek ve modelin genel performansı analiz edilecektir.
+### 4.6. Modelin Test Edilmesi
+
+Eğitilen model, eğitim sürecinde kullanılmayan sagittal test görüntüleri üzerinde çalıştırılmıştır.
+
+Modelin tahminleri görüntüler üzerinde sınırlayıcı kutular ve segmentasyon maskeleriyle gösterilmiştir.
+
+Ayrıca tahmin sonuçları CSV ve JSON formatlarında kaydedilmiştir.
 
 ## 5. Başarı Ölçütleri ve Performans Değerlendirmesi
 
-Modelin performansını değerlendirmek için Recall (Duyarlılık), IoU ve mAP@0.5 ölçütleri kullanılacaktır.
+Modelin performansını değerlendirmek amacıyla Precision, Recall, F1-score, IoU ve mAP metrikleri kullanılmıştır.
 
-**1. Recall (Duyarlılık):** Gerçekte fıtık bulunan bölgelerin model tarafından ne kadarının doğru tespit edildiğini gösterir. Bu ölçüt, modelin fıtıklı bölgeleri gözden kaçırma durumunu değerlendirmek açısından önemlidir.
+### 5.1. Precision (Kesinlik)
 
-**2. IoU (Intersection over Union):** Modelin tahmin ettiği fıtık bölgesini gösteren sınırlayıcı kutu ile gerçek etiket kutusunun ne kadar örtüştüğünü ölçer. IoU değeri 1'e yaklaştıkça tahmin edilen kutunun gerçek bölgeyle örtüşmesi artar.
+Modelin pozitif olarak tahmin ettiği bölgelerin ne kadarının doğru olduğunu gösterir.
 
-**3. mAP@0.5 (Mean Average Precision):** Modelin nesne tespit başarısını ölçmek için kullanılır. Tahmin edilen kutuların doğru kabul edilmesi için IoU değerinin en az 0.5 olması beklenir. mAP@0.5 değeri yükseldikçe modelin tespit performansı artar.
+### 5.2. Recall (Duyarlılık)
 
-Bu ölçütler kullanılarak YOLO modelinin aksiyel ve sagital bel MR görüntülerindeki fıtık bölgelerini tespit etme başarısı değerlendirilecektir.
+Gerçekte bulunan pozitif bölgelerin ne kadarının model tarafından tespit edildiğini gösterir.
 
-Hedef başarı değeri, ilk deneysel sonuçlar elde edildikten sonra belirlenecektir.
+### 5.3. F1-score
 
-**Veri ayrımı:** Aynı hastaya ait görüntülerin eğitim, doğrulama ve test kümelerine dağıtılmamasına dikkat edilecektir. Böylece modelin daha önce görmediği hastalara ait görüntülerdeki performansı daha güvenilir şekilde değerlendirilebilecektir.
+Precision ve Recall değerlerinin harmonik ortalamasıdır. Modelin kesinlik ve duyarlılık performansını birlikte değerlendirmek için kullanılır.
 
-## 6. Veri Seti ve Etik İlkeler
+### 5.4. IoU (Intersection over Union)
 
-Projede kullanılacak veri setinin aksiyel ve sagital bel MR görüntülerini içermesi, etiketleme işlemine uygun olması ve kullanım izni bulunması gerekmektedir.
+Tahmin edilen maske veya bölge ile gerçek anotasyon arasındaki örtüşme oranını gösterir. Değer 1'e yaklaştıkça örtüşme artar.
 
-- **Veri setinin adı:** Henüz belirlenmedi.
-- **Görüntü türü:** Aksiyel ve sagital bel MR görüntüleri.
-- **Etiketleme yöntemi:** Sınırlayıcı kutu (Bounding Box).
-- **Etiket formatı:** YOLO formatı.
-- **Veri kullanım koşulları:** Lisans ve kullanım izinleri kontrol edilecektir.
+### 5.5. mAP (Mean Average Precision)
 
-**Etik ve gizlilik:** Hasta verilerinin kullanılması durumunda gerekli etik kurul onayları ve veri kullanım izinleri alınmalıdır. Kişisel sağlık verilerinin gizliliği korunmalı ve kimlik belirleyici bilgiler kullanılmamalıdır.
+Modelin nesne tespit ve segmentasyon performansını değerlendirmek için kullanılan temel ölçütlerden biridir.
 
-## 7. Kullanılacak Teknolojiler ve Araçlar
+- **mAP@0.50:** IoU eşiği 0.50 olarak belirlendiğinde hesaplanan ortalama kesinliktir.
+- **mAP@0.50:0.95:** 0.50 ile 0.95 arasındaki farklı IoU eşiklerinde hesaplanan ortalama kesinliktir.
 
-| Teknoloji | Kullanım Amacı |
+### 5.6. İlk Değerlendirme Sonuçları
+
+İlk çalışan sürümde iki ayrı değerlendirme gerçekleştirilmiştir.
+
+**A. Özel maske eşleştirme değerlendirmesi**
+
+302 test JSON dosyası üzerinde gerçekleştirilen sınıf ayrımı yapılmayan maske eşleştirme değerlendirmesinde elde edilen sonuçlar:
+
+| Metrik | Sonuç |
+|---|---:|
+| İşlenen test JSON sayısı | 302 |
+| True Positive (TP) | 1290 |
+| False Positive (FP) | 246 |
+| False Negative (FN) | 144 |
+| Precision | %83,98 |
+| Recall | %89,96 |
+| F1-score | %86,87 |
+| Ortalama IoU | %85,61 |
+
+Bu değerlendirmede tahmin edilen maskeler ile gerçek maskeler karşılaştırılmıştır. Eşleştirme sınıf ayrımı yapılmadan gerçekleştirilmiştir. Dolayısıyla sonuçlar sınıf bazlı sınıflandırma başarısı olarak yorumlanmamalıdır.
+
+**B. COCOEvaluator ile mAP değerlendirmesi**
+
+95 sagittal test görüntüsü üzerinde Detectron2 COCOEvaluator kullanılarak Bounding Box ve Segmentasyon değerlendirmesi gerçekleştirilmiştir.
+
+| Metrik | Bounding Box | Segmentasyon |
+|---|---:|---:|
+| mAP@0.50:0.95 | %9,20 | %9,31 |
+| mAP@0.50 | %16,41 | %15,75 |
+| mAP@0.75 | %9,36 | %10,25 |
+| APs | %6,19 | %5,00 |
+| APm | %12,67 | %18,08 |
+| APl | Hesaplanamadı | Hesaplanamadı |
+
+APl değerinin hesaplanamamasının nedeni test kümesinde ilgili büyük nesne örneklerinin bulunmamasıdır.
+
+**Değerlendirme notu:** Özel maske eşleştirme sonuçları ile COCO mAP sonuçları farklı veri kapsamları ve değerlendirme yöntemleri kullanılarak elde edilmiştir. Bu nedenle doğrudan birbirleriyle karşılaştırılmamalıdır. Recall ve F1-score değerleri sınıf ayrımı yapılmayan özel maske değerlendirmesine, mAP değerleri ise COCOEvaluator değerlendirmesine aittir.
+
+## 6. Veri Seti ve Sınıflar
+
+İlk çalışan sürümde COCO veri seti 14 kategoriden oluşmaktadır.
+
+Kullanılan sınıflar:
+
+1. Bulging
+2. Ekstrüzyon
+3. Hastalıklı
+4. Lumbar 1
+5. Lumbar 2
+6. Lumbar 3
+7. Lumbar 4
+8. Lumbar 5
+9. Protrüzyon
+10. Sacral 1
+11. Sağlıklı
+12. Torakal 10
+13. Torakal 11
+14. Torakal 12
+
+**Veri setiyle ilgili sınırlılıklar:**
+
+- Sınıfların anotasyon sayıları birbirinden farklıdır.
+- Bazı sınıflar test veri setinde hiç bulunmamaktadır.
+- Bu nedenle bütün sınıflar için ayrı ayrı güvenilir AP değerleri hesaplanamamaktadır.
+- Hasta bazlı eğitim/test ayrımının doğruluğu henüz kesin olarak doğrulanmamıştır.
+
+## 7. Kullanılan Teknolojiler ve Araçlar
+
+| Teknoloji | Kullanım amacı |
 |---|---|
 | Python | Model geliştirme ve veri işleme |
-| YOLO | Fıtık bölgelerinin nesne tespiti |
+| PyTorch | Derin öğrenme altyapısı |
+| Detectron2 | Mask R-CNN modelinin uygulanması |
+| Mask R-CNN | Nesne tespiti ve segmentasyon |
+| ResNet-50 | Özellik çıkarımı |
+| FPN | Çok ölçekli özellik çıkarımı |
+| LabelMe | Görüntülerin poligonlarla etiketlenmesi |
+| COCO JSON | Görüntü ve anotasyon bilgilerinin saklanması |
 | OpenCV | Görüntü işleme |
-| Labelme | Görüntü etiketleme |
-| Google Colab | Model eğitimi ve deneyler |
-| GitHub | Proje kodlarının ve ilerlemenin saklanması |
+| Pillow | Görüntü okuma ve düzenleme |
+| NumPy | Sayısal işlemler |
+| Google Colab | Model eğitimi ve deney ortamı |
+| Google Drive | Veri ve model dosyalarının saklanması |
+| GitHub | Proje kodlarının ve dokümantasyonun paylaşılması |
 
 ## 8. Proje Geliştirme Aşamaları
 
-Projenin geliştirme süreci aşağıdaki aşamalardan oluşacaktır:
+1. Literatür araştırmasının yapılması.
+2. Bel MR görüntülerinin ve anotasyonların incelenmesi.
+3. Görüntülerin LabelMe ile etiketlenmesi.
+4. LabelMe anotasyonlarının COCO formatına dönüştürülmesi.
+5. Eğitim ve test veri kümelerinin hazırlanması.
+6. Mask R-CNN model mimarisinin oluşturulması.
+7. Modelin eğitim veri seti üzerinde eğitilmesi.
+8. Model ağırlıklarının kaydedilmesi.
+9. Test görüntülerinde tahmin yapılması.
+10. Performans metriklerinin hesaplanması.
+11. Tahmin sonuçlarının görselleştirilmesi.
+12. Sonuçların raporlanması ve projenin geliştirilmesi.
 
-1. Literatür araştırması ve temel kavramların incelenmesi.
-2. Aksiyel ve sagital MR veri setlerinin araştırılması.
-3. Uygun veri setinin belirlenmesi.
-4. Görüntülerin incelenmesi ve fıtık bölgelerinin etiketlenmesi.
-5. Etiketlerin YOLO formatına dönüştürülmesi.
-6. YOLO modelinin eğitilmesi.
-7. Modelin bağımsız test veri setinde değerlendirilmesi.
-8. Aksiyel ve sagital sonuçların karşılaştırılması.
-9. Sonuçların analiz edilmesi ve proje raporunun hazırlanması.
+## 9. Projenin Mevcut Durumu
 
-## 9. Projenin Beklenen Çıktıları
+Proje kapsamında bel MR görüntüleri işlenmiş ve LabelMe aracı kullanılarak görüntüler üzerindeki ilgili bölgeler poligonlarla etiketlenmiştir.
 
-Proje sonunda:
+Etiketler COCO JSON formatına dönüştürülerek eğitim ve test veri kümeleri hazırlanmıştır.
 
-- Aksiyel ve sagital bel MR görüntülerinde fıtık tespiti gerçekleştirebilen bir YOLO modeli geliştirilmesi,
-- Fıtık bölgelerinin sınırlayıcı kutularla işaretlenmesi,
-- İki farklı görüntüleme düzlemindeki model performansının değerlendirilmesi,
-- Modelin test sonuçlarının ve performans metriklerinin raporlanması,
-- Tespit sonuçlarının görsel olarak sunulması hedeflenmektedir.
+Detectron2 altyapısı kullanılarak ResNet-50 + FPN mimarisine sahip Mask R-CNN modeli eğitilmiş ve eğitim sonucunda model ağırlıkları kaydedilmiştir.
 
-Geliştirilecek sistemin, tıbbi görüntülerin yapay zekâ destekli analizine yönelik akademik çalışmalara katkı sağlaması amaçlanmaktadır.
+Eğitilen model test görüntüleri üzerinde çalıştırılmış, tahmin edilen bölgeler sınırlayıcı kutular ve segmentasyon maskeleriyle görselleştirilmiştir.
 
----
+İlk değerlendirme aşamasında özel maske eşleştirme yöntemiyle Precision, Recall, F1-score ve IoU değerleri; COCOEvaluator ile ise Bounding Box ve Segmentasyon mAP değerleri elde edilmiştir.
 
 ## 10. Sistem Blok Şeması
 
-Projenin genel çalışma akışı, MR görüntülerinin elde edilmesinden model sonuçlarının görselleştirilmesine kadar birbirini takip eden yedi aşamadan oluşmaktadır.
+Projenin genel çalışma akışı aşağıdaki aşamalardan oluşmaktadır.
 
-<img width="252" height="1019" alt="image" src="https://github.com/user-attachments/assets/5cba2432-3890-4320-9f05-4622fd50d18d" />
+<img width="252" height="1019" alt="68030e88-411c-4074-a9a3-ec8b5f7f7723" src="https://github.com/user-attachments/assets/9dd5bc44-8d09-403b-a938-b387630011b6" />
 
 
 ### 10.1. Blokların Girdi, İşlem ve Çıktıları
 
-| Aşama | Girdi | Yapılan İşlem | Çıktı |
+| Aşama | Girdi | Yapılan işlem | Çıktı |
 |---|---|---|---|
-| 1. MR Görüntülerinin Alınması | Sagittal ve aksiyel bel MR görüntüleri | Görüntülerin veri setine aktarılması | Ham MR görüntüleri |
-| 2. Ön İşleme | Ham MR görüntüleri | Görüntü boyutlarının kontrol edilmesi, uygun formata dönüştürülmesi | İşlenmeye hazır MR görüntüleri |
-| 3. Veri Etiketleme | MR görüntüleri | Labelme ile ilgili bölgelerin poligon şeklinde işaretlenmesi | Etiketlenmiş görüntüler ve JSON dosyaları |
-| 4. Veri Setinin Hazırlanması | Görüntüler ve JSON anotasyonları | COCO formatına dönüştürme ve eğitim/test ayrımı | Eğitime hazır veri seti |
-| 5. Model Eğitimi | Eğitim görüntüleri ve anotasyonlar | YOLO ve Mask R-CNN modellerinin uygulanması | Eğitilmiş model ağırlıkları |
-| 6. Test ve Performans Değerlendirmesi | Test görüntüleri ve eğitilmiş modeller | Tahminlerin gerçek etiketlerle karşılaştırılması | Performans ölçüm sonuçları |
-| 7. Sonuçların Görselleştirilmesi | Test görüntüleri ve model tahminleri | Fıtık bölgelerinin kutu ve maskelerle gösterilmesi | Görselleştirilmiş MR görüntüleri |
+| 1. Görüntülerin alınması | Bel MR görüntüleri | Görüntülerin veri setine aktarılması | Ham MR görüntüleri |
+| 2. Ön işleme | Ham MR görüntüleri | Görüntülerin kontrol edilmesi ve hazırlanması | İşlenmeye hazır görüntüler |
+| 3. Veri etiketleme | MR görüntüleri | LabelMe ile poligon anotasyonu | JSON anotasyonları |
+| 4. Veri seti hazırlama | Görüntüler ve JSON dosyaları | COCO formatına dönüştürme | Eğitim ve test veri setleri |
+| 5. Model eğitimi | Eğitim görüntüleri ve anotasyonlar | Mask R-CNN eğitimi | Eğitilmiş model ağırlıkları |
+| 6. Test ve değerlendirme | Test görüntüleri ve model | Tahminlerin gerçek anotasyonlarla karşılaştırılması | Performans metrikleri |
+| 7. Görselleştirme | Test görüntüleri ve tahminler | Kutu ve maskelerin görüntüye işlenmesi | Tahmin görselleri |
 
-## 11. Kullanılan Malzeme ve Veri Listesi
+## 11. İlk Çalışan Sürümün Görsel Sonuçları
 
-Proje kapsamında kullanılan veri kaynakları, yazılım araçları ve kütüphaneler aşağıda verilmiştir.
 
-| Malzeme / Veri | Adet / Sürüm | Görevi | Elde Edilme Durumu |
-|---|---|---|---|
-| Bel MR görüntüleri | Sagittal ve aksiyel | Modelin giriş verileri | Mevcut |
-| Labelme | Kullanılan sürüm | Görüntülerin poligon ile etiketlenmesi | Kullanıldı |
-| Python | Kullanılan sürüm | Yazılım geliştirme dili | Kullanıldı |
-| Google Colab | - | Model geliştirme ve eğitim ortamı | Kullanıldı |
-| PyTorch | Kullanılan sürüm | Derin öğrenme altyapısı | Kullanıldı |
-| Detectron2 | - | Mask R-CNN modelinin uygulanması | Kullanıldı |
-| YOLO | - | Fıtık bölgelerinin tespiti | Değerlendirilecek |
-| COCO JSON | - | Görüntü ve anotasyon bilgilerinin saklanması | Hazırlandı |
-| OpenCV | - | Görüntü işleme | Kullanılacak |
-| Pillow | - | Görüntü okuma ve düzenleme | Kullanıldı |
+### 11.1. İlk Tahmin Örneği
 
-## 12. Projenin Mevcut Durumu
+<img width="295" height="295" alt="ff45350e-a513-4c63-b923-a6071314a133" src="https://github.com/user-attachments/assets/1897cd28-f384-4750-b128-cda90accc322" />
 
-Proje kapsamında bel MR görüntüleri incelenmiş, sagittal ve aksiyel görüntüler düzenlenmiş ve Labelme aracı kullanılarak görüntüler üzerindeki ilgili bölgelerin etiketlenmesine başlanmıştır. Etiketler COCO formatına dönüştürülerek eğitim ve test veri setleri hazırlanmıştır.
+### 11.2. Farklı Görüntülerde Tahmin Örnekleri
 
-Mask R-CNN modeli Detectron2 altyapısı kullanılarak eğitilmiş ve model ağırlıkları kaydedilmiştir. Sonraki aşamada eğitilmiş modelin bağımsız test veri seti üzerinde değerlendirilmesi ve YOLO modeliyle karşılaştırılması planlanmaktadır.
+<img width="295" height="295" alt="e71509e7-e80d-4d37-836b-44f1925d6fbe" src="https://github.com/user-attachments/assets/3705f697-8d6c-4055-80e7-ba8f7e7f4624" />
+<img width="595" height="291" alt="Resim1" src="https://github.com/user-attachments/assets/a5ba1a8d-1bcc-46f5-a3cf-8ae78eb6e146" />
 
-## 13. Beklenen Sistem Çıktıları
 
-- Bel MR görüntülerinde disk fıtığı bölgelerinin otomatik olarak tespit edilmesi.
-- İlgili bölgelerin sınırlayıcı kutular ve segmentasyon maskeleriyle gösterilmesi.
-- Sagittal ve aksiyel görüntülerdeki sonuçların ayrı ayrı incelenmesi.
-- Modellerin performanslarının uygun değerlendirme metrikleriyle karşılaştırılması.
-- Elde edilen sonuçların görsel ve sayısal olarak raporlanması.
+### 11.3. Model Değerlendirme Sonuçları
+<img width="1772" height="888" alt="Mask R-CNN COCO Değerlendirme Sonuçları" src="https://github.com/user-attachments/assets/72508bfe-96a1-49c3-98e5-f23a320f99b1" />
+<img width="779" height="404" alt="image" src="https://github.com/user-attachments/assets/cfbaf007-c3a8-418e-829a-e1ab2c1f70ea" />
+
+
+## 12. Kurulum
+
+### 12.1. Gereksinimler
+
+- Python
+- PyTorch
+- Detectron2
+- OpenCV
+- Pillow
+- NumPy
+- Google Colab veya uyumlu bir Python ortamı
+
+### 12.2. Google Colab Üzerinde Çalıştırma
+
+1. Proje notebook dosyasını Google Colab üzerinden açın.
+2. Google Drive bağlantısını gerçekleştirin.
+3. Gerekli kütüphaneleri yükleyin.
+4. COCO veri setini hazırlama hücrelerini çalıştırın.
+5. Eğitilmiş model ağırlıklarını yükleyin.
+6. Test görüntüleri üzerinde tahmin işlemini başlatın.
+
+Detectron2 kurulumu:
+
+```bash
+python -m pip install 'git+https://github.com/facebookresearch/detectron2.git'
+```
+
+### 12.3. İlk Çıktı
+
+Model başarıyla çalıştırıldığında test görüntüleri üzerinde tahminler oluşturulur.
+
+Sistem çıktıları:
+
+- Tahmin edilen sınıflar.
+- Tahmin güven skorları.
+- Sınırlayıcı kutu koordinatları.
+- Segmentasyon maskeleri.
+- Görselleştirilmiş MR görüntüleri.
+- CSV formatında tahmin sonuçları.
+- JSON formatında değerlendirme sonuçları.
+
+<img width="295" height="295" alt="692a727e-be0d-45ef-83ec-2d98f2964a3d" src="https://github.com/user-attachments/assets/99380917-c665-490f-8c31-b49993d87701" />
+
+## 13. Dosya ve Sonuçların Saklanması
+
+Eğitim ve değerlendirme sonucunda elde edilen dosyalar Google Drive üzerinde saklanmıştır.
+
+Önemli dosyalar:
+
+| Dosya | Açıklama |
+|---|---|
+| `config.yaml` | Model yapılandırma dosyası |
+| `model_final.pth` | Eğitilmiş model ağırlıkları |
+| `annotations.json` | COCO anotasyon dosyaları |
+| `map_sonuclari.json` | COCO değerlendirme sonuçları |
+| `tahmin_sonuclari.csv` | Model tahmin sonuçları |
+| `tahmin_gorselleri/` | Görselleştirilmiş tahminler |
+
+## 14. Bilinen Sorunlar ve Geliştirme Alanları
+
+İlk çalışan sürümde elde edilen sonuçlar, modelin geliştirilmesi gereken bazı alanları olduğunu göstermektedir.
+
+- Veri setindeki sınıf dağılımı dengeli değildir.
+- Test veri setinde bazı sınıflar bulunmamaktadır.
+- Bazı sınıflarda yeterli sayıda anotasyon bulunmadığından modelin öğrenme performansı sınırlı olabilir.
+- Hasta bazlı veri ayrımı henüz doğrulanmamıştır.
+- Özel maske eşleştirme metrikleri sınıf ayrımı yapmamaktadır.
+- COCO mAP sonuçları ilk sürümde düşük seviyededir.
+- Aksiyel görüntüler henüz ilk çalışan sürümün değerlendirmesine dahil edilmemiştir.
+
+### Gelecekte Yapılması Planlanan İyileştirmeler
+
+- Sınıf dağılımının dengelenmesi.
+- Eksik sınıflar için daha fazla anotasyon hazırlanması.
+- Hasta bazlı veri ayrımının doğrulanması.
+- Model hiperparametrelerinin iyileştirilmesi.
+- Daha kapsamlı test ve değerlendirme yapılması.
+- Aksiyel MR görüntülerinin sisteme dahil edilmesi.
+- Farklı derin öğrenme modellerinin karşılaştırılması.
+- Kullanıcıların MR görüntüsü yükleyebileceği basit bir arayüz geliştirilmesi.
+
+## 15. Etik İlkeler ve Kullanım Sınırları
+
+Projede kullanılan MR görüntülerinin gizliliği korunmalıdır. Hasta kimliğini belirleyebilecek kişisel bilgiler paylaşılmamalıdır.
+
+Veri setinin kullanım koşulları ve gerekli izinler gözetilmelidir.
+
+Geliştirilen sistem akademik araştırma ve prototip geliştirme amacı taşımaktadır. Tek başına klinik tanı koymak, tedavi kararı vermek veya sağlık profesyonellerinin değerlendirmesinin yerine geçmek amacıyla kullanılamaz.
+
+## 16. Lisans ve Katkı
+
+Bu proje akademik çalışma ve bitirme projesi kapsamında geliştirilmiştir.
+
+Projeye ilişkin kod, dokümantasyon ve sonuçların paylaşımı veri setinin lisans ve kullanım koşullarına uygun şekilde gerçekleştirilecektir.
