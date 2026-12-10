@@ -1,4 +1,4 @@
-# 🧠 Bel MR Görüntülerinde Derin Öğrenme ile Bel Fıtığı Tespiti
+#  Bel MR Görüntülerinde Derin Öğrenme ile Bel Fıtığı Tespiti
 
 **Proje Sahibi:** Ahmet Sefa Sekmen
 
@@ -175,4 +175,54 @@ Proje sonunda:
 
 Geliştirilecek sistemin, tıbbi görüntülerin yapay zekâ destekli analizine yönelik akademik çalışmalara katkı sağlaması amaçlanmaktadır.
 
+---
 
+## 10. Sistem Blok Şeması
+
+Projenin genel çalışma akışı, MR görüntülerinin elde edilmesinden model sonuçlarının görselleştirilmesine kadar birbirini takip eden yedi aşamadan oluşmaktadır.
+
+<img width="252" height="1019" alt="image" src="https://github.com/user-attachments/assets/5cba2432-3890-4320-9f05-4622fd50d18d" />
+
+
+### 10.1. Blokların Girdi, İşlem ve Çıktıları
+
+| Aşama | Girdi | Yapılan İşlem | Çıktı |
+|---|---|---|---|
+| 1. MR Görüntülerinin Alınması | Sagittal ve aksiyel bel MR görüntüleri | Görüntülerin veri setine aktarılması | Ham MR görüntüleri |
+| 2. Ön İşleme | Ham MR görüntüleri | Görüntü boyutlarının kontrol edilmesi, uygun formata dönüştürülmesi | İşlenmeye hazır MR görüntüleri |
+| 3. Veri Etiketleme | MR görüntüleri | Labelme ile ilgili bölgelerin poligon şeklinde işaretlenmesi | Etiketlenmiş görüntüler ve JSON dosyaları |
+| 4. Veri Setinin Hazırlanması | Görüntüler ve JSON anotasyonları | COCO formatına dönüştürme ve eğitim/test ayrımı | Eğitime hazır veri seti |
+| 5. Model Eğitimi | Eğitim görüntüleri ve anotasyonlar | YOLO ve Mask R-CNN modellerinin uygulanması | Eğitilmiş model ağırlıkları |
+| 6. Test ve Performans Değerlendirmesi | Test görüntüleri ve eğitilmiş modeller | Tahminlerin gerçek etiketlerle karşılaştırılması | Performans ölçüm sonuçları |
+| 7. Sonuçların Görselleştirilmesi | Test görüntüleri ve model tahminleri | Fıtık bölgelerinin kutu ve maskelerle gösterilmesi | Görselleştirilmiş MR görüntüleri |
+
+## 11. Kullanılan Malzeme ve Veri Listesi
+
+Proje kapsamında kullanılan veri kaynakları, yazılım araçları ve kütüphaneler aşağıda verilmiştir.
+
+| Malzeme / Veri | Adet / Sürüm | Görevi | Elde Edilme Durumu |
+|---|---|---|---|
+| Bel MR görüntüleri | Sagittal ve aksiyel | Modelin giriş verileri | Mevcut |
+| Labelme | Kullanılan sürüm | Görüntülerin poligon ile etiketlenmesi | Kullanıldı |
+| Python | Kullanılan sürüm | Yazılım geliştirme dili | Kullanıldı |
+| Google Colab | - | Model geliştirme ve eğitim ortamı | Kullanıldı |
+| PyTorch | Kullanılan sürüm | Derin öğrenme altyapısı | Kullanıldı |
+| Detectron2 | - | Mask R-CNN modelinin uygulanması | Kullanıldı |
+| YOLO | - | Fıtık bölgelerinin tespiti | Değerlendirilecek |
+| COCO JSON | - | Görüntü ve anotasyon bilgilerinin saklanması | Hazırlandı |
+| OpenCV | - | Görüntü işleme | Kullanılacak |
+| Pillow | - | Görüntü okuma ve düzenleme | Kullanıldı |
+
+## 12. Projenin Mevcut Durumu
+
+Proje kapsamında bel MR görüntüleri incelenmiş, sagittal ve aksiyel görüntüler düzenlenmiş ve Labelme aracı kullanılarak görüntüler üzerindeki ilgili bölgelerin etiketlenmesine başlanmıştır. Etiketler COCO formatına dönüştürülerek eğitim ve test veri setleri hazırlanmıştır.
+
+Mask R-CNN modeli Detectron2 altyapısı kullanılarak eğitilmiş ve model ağırlıkları kaydedilmiştir. Sonraki aşamada eğitilmiş modelin bağımsız test veri seti üzerinde değerlendirilmesi ve YOLO modeliyle karşılaştırılması planlanmaktadır.
+
+## 13. Beklenen Sistem Çıktıları
+
+- Bel MR görüntülerinde disk fıtığı bölgelerinin otomatik olarak tespit edilmesi.
+- İlgili bölgelerin sınırlayıcı kutular ve segmentasyon maskeleriyle gösterilmesi.
+- Sagittal ve aksiyel görüntülerdeki sonuçların ayrı ayrı incelenmesi.
+- Modellerin performanslarının uygun değerlendirme metrikleriyle karşılaştırılması.
+- Elde edilen sonuçların görsel ve sayısal olarak raporlanması.
